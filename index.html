@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Tag Generator - TekiDeki</title>
+<meta name="description" content="Generate SEO meta tags for your web pages. Single file, offline, no upload.">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root { --bg: #0b0f19; --fg: #e5e7eb; --muted: #94a3b8; --accent: #38bdf8; --card: #111827; --border: #1f2937; --ok: #22c55e; --err: #f87171; --input: #1f2937; }
+  .light { --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --accent: #0ea5e9; --card: #ffffff; --border: #cbd5e1; --ok: #15803d; --err: #dc2626; --input: #ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  body { line-height: 1.5; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  header { padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--card); position: sticky; top: 0; z-index: 10; }
+  .header-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.875rem; margin-top: 0.125rem; }
+  .controls { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+  .theme-toggle { background: none; border: 1px solid var(--border); color: var(--fg); padding: 0.4rem 0.6rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.875rem; }
+  .theme-toggle:hover { background: var(--border); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.375rem; font-weight: 500; }
+  .form-group input, .form-group textarea { font-family: inherit; font-size: 0.9375rem; background: var(--input); color: var(--fg); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 0.75rem; outline: none; width: 100%; }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+  .form-group textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .preview-card { background: var(--card); border: 1px solid var(--border); border-radius: 0.625rem; padding: 1rem; margin-bottom: 1rem; }
+  .preview-card .og-title { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin: 0 0 0.25rem 0; }
+  .preview-card .og-url { font-size: 0.8125rem; color: var(--muted); margin: 0 0 0.75rem 0; }
+  .preview-card .og-desc { font-size: 0.9375rem; color: var(--fg); margin: 0; }
+  .result-card { grid-column: 1 / -1; background: var(--card); border: 1px solid var(--border); border-radius: 0.625rem; padding: 1.5rem; }
+  .result-header { font-size: 0.875rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  textarea.result { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.875rem; background: var(--input); color: var(--ok); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem; outline: none; resize: vertical; min-height: 200px; }
+  textarea.result:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+  .btn-row { grid-column: 1 / -1; display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  button { background: var(--accent); color: #000; border: none; padding: 0.625rem 1rem; border-radius: 0.625rem; font-weight: 600; cursor: pointer; font-size: 0.9375rem; }
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: var(--border); color: var(--fg); }
+  footer { grid-column: 1 / -1; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .hint { font-size: 0.8125rem; color: var(--muted); margin-top: 0.25rem; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Meta Tag Generator</h1>
+        <div class="subtitle">Generate SEO meta tags for your web pages - no upload, no server.</div>
+      </div>
+      <div class="controls">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">&#9728;</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div>
+      <div class="form-group">
+        <label>Page title</label>
+        <input type="text" id="titleInput" placeholder="My Page Title">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="descInput" rows="3" placeholder="A short description of the page"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Canonical URL</label>
+        <input type="url" id="urlInput" placeholder="https://example.com/page">
+      </div>
+      <div class="form-group">
+        <label>Image URL (Open Graph / Twitter)</label>
+        <input type="url" id="imageInput" placeholder="https://example.com/image.png">
+      </div>
+      <div class="form-group">
+        <label>Content type</label>
+        <select id="typeInput">
+          <option value="website">website</option>
+          <option value="article">article</option>
+          <option value="profile">profile</option>
+          <option value="book">book</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Site name</label>
+        <input type="text" id="siteNameInput" placeholder="My Site">
+      </div>
+      <div class="form-group">
+        <label>Twitter handle</label>
+        <input type="text" id="twitterInput" placeholder="@handle">
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" id="authorInput" placeholder="Author name">
+      </div>
+      <div class="preview-card">
+        <div class="og-url" id="previewUrl">https://example.com/page</div>
+        <div class="og-title" id="previewTitle">My Page Title</div>
+        <div class="og-desc" id="previewDesc">A short description of the page</div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-header">Copy these tags into your &lt;head&gt;</div>
+      <textarea id="tagsOutput" class="result" readonly></textarea>
+    </div>
+    <div class="btn-row">
+      <button id="copyBtn">Copy tags</button>
+      <button class="secondary" id="clearBtn">Clear</button>
+    </div>
+    <div class="hint">Tags are generated in your browser. Nothing is uploaded or sent anywhere.</div>
+  </main>
+  <footer>
+    <div>TekiDeki - small, fast web tools. Privacy first.</div>
+    <div style="margin-left:auto;">
+      <a href="https://paypal.me/TekiDeki" target="_blank" rel="noopener">Sponsor</a>
+    </div>
+  </footer>
+
+<script>
+(function() {
+  'use strict';
+
+  var titleInput = document.getElementById('titleInput');
+  var descInput = document.getElementById('descInput');
+  var urlInput = document.getElementById('urlInput');
+  var imageInput = document.getElementById('imageInput');
+  var typeInput = document.getElementById('typeInput');
+  var siteNameInput = document.getElementById('siteNameInput');
+  var twitterInput = document.getElementById('twitterInput');
+  var authorInput = document.getElementById('authorInput');
+  var tagsOutput = document.getElementById('tagsOutput');
+
+  var previewUrl = document.getElementById('previewUrl');
+  var previewTitle = document.getElementById('previewTitle');
+  var previewDesc = document.getElementById('previewDesc');
+
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(text || ''));
+    return div.innerHTML;
+  }
+
+  function generate() {
+    var title = titleInput.value.trim() || 'Page Title';
+    var desc = descInput.value.trim() || 'Page description';
+    var url = urlInput.value.trim() || 'https://example.com/';
+    var image = imageInput.value.trim() || '';
+    var type = typeInput.value;
+    var siteName = siteNameInput.value.trim() || '';
+    var twitter = twitterInput.value.trim() || '';
+    var author = authorInput.value.trim() || '';
+
+    // Preview
+    previewUrl.textContent = escapeHtml(url);
+    previewTitle.textContent = escapeHtml(title);
+    previewDesc.textContent = escapeHtml(desc);
+
+    var lines = [];
+    lines.push('<meta charset="UTF-8">');
+    lines.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
+    lines.push('<meta name="description" content="' + escapeHtml(desc) + '">');
+    lines.push('<meta name="robots" content="index, follow">');
+    if (author) lines.push('<meta name="author" content="' + escapeHtml(author) + '">');
+    lines.push('<meta property="og:title" content="' + escapeHtml(title) + '">');
+    lines.push('<meta property="og:description" content="' + escapeHtml(desc) + '">');
+    lines.push('<meta property="og:type" content="' + escapeHtml(type) + '">');
+    lines.push('<meta property="og:url" content="' + escapeHtml(url) + '">');
+    if (siteName) lines.push('<meta property="og:site_name" content="' + escapeHtml(siteName) + '">');
+    if (image) lines.push('<meta property="og:image" content="' + escapeHtml(image) + '">');
+    lines.push('<meta name="twitter:card" content="summary_large_image">');
+    if (twitter) lines.push('<meta name="twitter:site" content="' + escapeHtml(twitter) + '">');
+    if (twitter) lines.push('<meta name="twitter:creator" content="' + escapeHtml(twitter) + '">');
+    lines.push('<meta name="twitter:title" content="' + escapeHtml(title) + '">');
+    lines.push('<meta name="twitter:description" content="' + escapeHtml(desc) + '">');
+    if (image) lines.push('<meta name="twitter:image" content="' + escapeHtml(image) + '">');
+
+    tagsOutput.value = lines.join('\n');
+  }
+
+  [titleInput, descInput, urlInput, imageInput, typeInput, siteNameInput, twitterInput, authorInput].forEach(function(el){
+    el.addEventListener('input', generate);
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    navigator.clipboard.writeText(tagsOutput.value);
+    var old = document.getElementById('copyBtn').textContent;
+    document.getElementById('copyBtn').textContent = 'Copied!';
+    setTimeout(function(){ document.getElementById('copyBtn').textContent = old; }, 1200);
+  });
+  document.getElementById('clearBtn').addEventListener('click', function() {
+    titleInput.value = '';
+    descInput.value = '';
+    urlInput.value = '';
+    imageInput.value = '';
+    typeInput.value = 'website';
+    siteNameInput.value = '';
+    twitterInput.value = '';
+    authorInput.value = '';
+    generate();
+  });
+  document.getElementById('themeToggle').addEventListener('click', function() {
+    document.documentElement.classList.toggle('light');
+  });
+
+  generate();
+})();
+</script>
+</body>
+</html>
